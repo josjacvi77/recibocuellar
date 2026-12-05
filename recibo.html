@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<?function formatearMoneda(valor) {
+  valor = parseFloat(valor || 0);
+  return valor.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+}?>  
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recibo de Pago</title>
+  <style>
+    :root{
+      --ticket-width: 80mm;
+      --font-size-root: 26px;
+      --ink: #000;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ font-size: var(--font-size-root); }
+    body{
+      margin:0; padding:0; color:var(--ink); background:#fff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .ticket{
+      width: var(--ticket-width);
+      margin: 12px auto;
+      padding: 10px;
+      background: #fff;
+      text-align: center;
+    }
+
+    img.logo{
+      width: 100%;      /* Estira la imagen al 100% del contenedor .ticket */
+      max-width: 100%;  /* Evita que se desborde */
+      height: auto;     /* Mantiene la proporción original sin deformarse */
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    h1{
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1.1rem;
+      margin: 6px 0;
+      font-weight: 900;
+    }
+
+    h2{
+      font-size: 1rem;
+      margin: 6px 0;
+      font-weight: bolder;
+    }
+
+    .folio{
+      margin: 4px 0 10px;
+      font-size: 0.9rem;
+    }
+
+    .encab{
+      margin: 8px 0;
+      font-family: Helvetica, sans-serif;
+      font-size: 0.65rem;
+      font-weight: 900;
+      text-align: right;
+    }
+    
+    
+    .encablogo{
+      margin: 8px 0;
+      font-family: Helvetica, sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-align: right;
+    }
+    
+    .section{
+      margin: 8px 0;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .label{
+      font-weight:bold;
+      display:block;
+      margin-top:6px;
+      font-size:0.85rem;
+    }
+
+    .cont{
+      font-family: Arial, Helvetica, sans-serif;
+      border-top:2px solid #000;
+      font-weight:bold;
+      display:block;
+      margin-top:6px;
+    }
+
+    .client{
+      font-family: "Arial";
+      border-top:1px solid #000;
+      padding:6px 0;
+      margin:8px 0;
+      font-weight:800;
+      font-size:1.1rem;
+      text-transform: uppercase;
+    }
+
+    .idcont{
+      padding:6px 0;
+      margin:8px 0;
+      font-weight:bold;
+      font-size:0.7rem;
+    }
+
+    table {
+      border-collapse: collapse; /* Fusiona los bordes para evitar líneas dobles */
+      width: 100%;
+    }
+
+    table, th, td {
+      border: 1px solid #333333; /* Línea sencilla de 1px en exterior e interior */
+    }
+
+    th, td {
+      padding: 8px;
+      text-align: left;
+    }
+
+    .data-table{
+      width:100%;
+      text-align:left;
+      margin-top:8px;
+      font-size:0.95rem;
+      font-weight:bold;
+    }
+    .data-table td{
+      padding:3px 0;
+      font-size:0.7rem;
+      text-align:center;
+      font-weight:bold;
+    }
+    .data-table td:last-child{
+      font-family: "Lucida Console", "Courier New", monospace;
+      font-size:0.9rem;
+      text-align:right;
+      font-weight:900;
+    }
+
+    .next-date{
+      margin:10px 0;
+      font-size:0.75rem;
+    }
+    .next-date span{
+      font-weight:bold;
+    }
+
+    .receiver{
+      border-bottom:1px solid #000;
+      margin:10px 0;
+      font-size:0.95rem;
+      font-weight:bold;
+    }
+
+    .notes{
+      margin:10px 0;
+      font-size:0.95rem;
+      text-align:left;
+    }
+
+    .Situacion{
+      margin:10px 0;
+      font-size:1.2rem;
+      font-weight:bold;
+      text-align:center;
+    }
+
+    .thanks{
+      font-weight:bold;
+      margin:12px 0;
+      font-size:1rem;
+    }
+
+    .footer{
+      border-bottom:1px solid #000;
+      margin-top:8px;
+      font-size:0.6rem;
+      font-weight:bold;
+      border-top:1px solid #000;
+      padding-top:6px;
+      text-align:justify;
+    }
+
+    @media print{
+      body{ background:#fff; }
+      .ticket{ margin:0; box-shadow:none; }
+    }
+    @page{ size: var(--ticket-width) auto; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="ticket">
+    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgeyihxdt5XEfRNES38Xq1CfNOUZ0qj3FZJQmG3qyJI5L2iNFcbzkullm0oDxQg9qDKI538gkzoUn_7rQcq4PC5areR0Ns078E4VQEuGUO2jcj0R7aQS5xbkEHr4bmH3emtp8dGkA9VPgfHYA41P4W5YL2G8YuqQfJokPTdhF-25Gn5lVfdLtStmtoqxjPm/s320/Captura%20de%20pantalla%202026-11-20%20194915.png" alt="Logo" class="logo" />
+
+    <br>
+
+    <h1>RECIBO DE PAGO</h1>
+    <br>
+ 
+    <div class="section">
+      <span><?= Fecha ?></span>
+    </div>
+
+    <div class="client">
+      <span class="idcont">Cliente: <?= IdContrato ?></span>
+      <div class="cte"><span class="label"></span> <span><?= NombreCliente ?></span></div>
+    </div>
+
+    <table class="data-table">
+      <tr>
+        <td>Saldo Anterior</td>
+        <td class="right-align"><?= formatearMoneda(SaldoAnterior) ?></td>
+      </tr>
+      <tr>
+        <td>Pago</td>
+        <td class="right-align"><?= formatearMoneda(Importe) ?></td>
+      </tr>
+      <tr>
+        <td>Saldo Actual</td>
+        <td class="right-align"><?= formatearMoneda(SaldoNuevo) ?></td>
+      </tr>
+      <tr>
+        <td>Interés</td>
+        <td class="right-align"><?= formatearMoneda(PagoInteres) ?></td>
+      </tr>
+    </table>
+
+    <div class="receiver">
+      <span class="label">Ejecutivo: </span> <span><?= Cobrador ?></span>
+    </div>
+
+    <div class="notes">
+      <span class="label">Notas: </span> <span><?= NotasDelPago ?></span>
+    </div>
+
+    <div class="next-date">Próximo Pago: <?= FechaP ?></div>
+    <div class="Situacion"><span><?= Situacion ?></span></div>
+
+    <div class="footer">
+      <strong>I M P O R T A N T E :</strong><br />
+      * EN CASO DE ATRASO DE PAGO SEMANAL
+      SE COBRARA UN 10% INTERES<br />
+      * NO SE RECONOCERA NINGUN ACUERDO DE
+      CARACTER PERSONAL CON NUESTROS AGENTES<br />
+    </div>
+    <div class="thanks">¡Gracias por su pago y preferencia!</div>
+  </div>
+
+  <script>
+      window.onload = function () {
+      window.print();
+     };
+  </script>
+</body>
+</html>
