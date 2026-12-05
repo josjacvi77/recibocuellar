@@ -365,7 +365,7 @@
     const estado = document.getElementById("estado");
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js")
-        .then(() => { estado.textContent = navigator.onLine ? "Listo para usar sin conexión" : "Modo sin conexión"; })
+        .then(() => { estado.textContent = navigator.onLine ? "Listo para usar sin conexión" : "Modo sin conexión, ®️JJV Desarrollos Profesionales"; })
         .catch(() => { estado.textContent = "No se pudo activar el modo sin conexión"; });
     }
   </script>
