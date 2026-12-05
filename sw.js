@@ -1,8 +1,14 @@
-const CACHE = "recibo-v2";
-const ARCHIVOS = ["./recibo.html", "./sw.js"];
+// Cambia el número de versión cuando modifiques recibo.html o logo.png
+const CACHE = "recibo-v3";
+const ARCHIVOS = ["./recibo.html", "./logo.png"];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)));
+  // Cada archivo se guarda por separado: si falta logo.png, no se cancela la instalación
+  e.waitUntil(
+    caches.open(CACHE).then(c =>
+      Promise.all(ARCHIVOS.map(a => c.add(a).catch(() => {})))
+    )
+  );
   self.skipWaiting();
 });
 
@@ -15,18 +21,21 @@ self.addEventListener("activate", e => {
   self.clients.claim();
 });
 
-// Primero red (siempre la versión nueva); si no hay internet, usa la caché
+// Primero la red (versión más nueva); sin internet, usa lo guardado
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return; // lo externo no se intercepta
+
   e.respondWith(
     fetch(e.request)
       .then(r => {
         if (r && r.ok) {
           const copia = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request.url.split("?")[0], copia));
+          caches.open(CACHE).then(c => c.put(url.origin + url.pathname, copia));
         }
         return r;
       })
-      .catch(() => caches.match(e.request, { ignoreSearch: true }))
+      .catch(() => caches.match(url.origin + url.pathname, { ignoreSearch: true }))
   );
 });

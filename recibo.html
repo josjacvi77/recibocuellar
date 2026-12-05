@@ -1,17 +1,13 @@
 <!DOCTYPE html>
 <html lang="es">
-<?function formatearMoneda(valor) {
-  valor = parseFloat(valor || 0);
-  return valor.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
-}?>  
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Recibo de Pago</title>
   <style>
     :root{
-      --ticket-width: 80mm;
-      --font-size-root: 26px;
+      --ticket-width: 58mm;
+      --font-size-root: 19px;   /* 26px * 58/80: misma proporción que en 80 mm */
       --ink: #000;
     }
 
@@ -31,9 +27,9 @@
     }
 
     img.logo{
-      width: 100%;      /* Estira la imagen al 100% del contenedor .ticket */
-      max-width: 100%;  /* Evita que se desborde */
-      height: auto;     /* Mantiene la proporción original sin deformarse */
+      width: 100%;
+      max-width: 100%;
+      height: auto;
       margin: 0 auto 10px;
       display: block;
     }
@@ -45,16 +41,9 @@
       font-weight: 900;
     }
 
-    h2{
-      font-size: 1rem;
-      margin: 6px 0;
-      font-weight: bolder;
-    }
+    h2{ font-size: 1rem; margin: 6px 0; font-weight: bolder; }
 
-    .folio{
-      margin: 4px 0 10px;
-      font-size: 0.9rem;
-    }
+    .folio{ margin: 4px 0 10px; font-size: 0.9rem; }
 
     .encab{
       margin: 8px 0;
@@ -63,8 +52,7 @@
       font-weight: 900;
       text-align: right;
     }
-    
-    
+
     .encablogo{
       margin: 8px 0;
       font-family: Helvetica, sans-serif;
@@ -72,7 +60,7 @@
       font-weight: 800;
       text-align: right;
     }
-    
+
     .section{
       margin: 8px 0;
       font-size: 0.8rem;
@@ -113,12 +101,12 @@
     }
 
     table {
-      border-collapse: collapse; /* Fusiona los bordes para evitar líneas dobles */
+      border-collapse: collapse;
       width: 100%;
     }
 
     table, th, td {
-      border: 1px solid #333333; /* Línea sencilla de 1px en exterior e interior */
+      border: 1px solid #333333;
     }
 
     th, td {
@@ -146,13 +134,8 @@
       font-weight:900;
     }
 
-    .next-date{
-      margin:10px 0;
-      font-size:0.75rem;
-    }
-    .next-date span{
-      font-weight:bold;
-    }
+    .next-date{ margin:10px 0; font-size:0.75rem; }
+    .next-date span{ font-weight:bold; }
 
     .receiver{
       border-bottom:1px solid #000;
@@ -161,11 +144,7 @@
       font-weight:bold;
     }
 
-    .notes{
-      margin:10px 0;
-      font-size:0.95rem;
-      text-align:left;
-    }
+    .notes{ margin:10px 0; font-size:0.95rem; text-align:left; }
 
     .Situacion{
       margin:10px 0;
@@ -174,11 +153,7 @@
       text-align:center;
     }
 
-    .thanks{
-      font-weight:bold;
-      margin:12px 0;
-      font-size:1rem;
-    }
+    .thanks{ font-weight:bold; margin:12px 0; font-size:1rem; }
 
     .footer{
       border-bottom:1px solid #000;
@@ -190,60 +165,79 @@
       text-align:justify;
     }
 
+    /* Solo en pantalla: vista previa y botones (no se imprimen) */
+    @media screen{
+      body{ background:#e9e9e9; padding-bottom:24px; }
+      .ticket{ box-shadow:0 1px 8px rgba(0,0,0,.35); }
+    }
+    .acciones{
+      display:flex; flex-direction:column; gap:10px;
+      max-width:320px; margin:0 auto; padding:0 16px;
+      font-size:16px;
+    }
+    .acciones button{
+      font-size:16px; padding:14px; border:0; border-radius:10px;
+      background:#1a73e8; color:#fff;
+    }
+    #estado{ text-align:center; font-size:13px; opacity:.75; margin-top:6px; }
+
     @media print{
       body{ background:#fff; }
       .ticket{ margin:0; box-shadow:none; }
+      .acciones, #estado{ display:none; }
     }
-    @page{ size: var(--ticket-width) auto; margin: 0; }
+    @page{ size: 58mm auto; margin: 0; }
   </style>
 </head>
 <body>
   <div class="ticket">
-    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgeyihxdt5XEfRNES38Xq1CfNOUZ0qj3FZJQmG3qyJI5L2iNFcbzkullm0oDxQg9qDKI538gkzoUn_7rQcq4PC5areR0Ns078E4VQEuGUO2jcj0R7aQS5xbkEHr4bmH3emtp8dGkA9VPgfHYA41P4W5YL2G8YuqQfJokPTdhF-25Gn5lVfdLtStmtoqxjPm/s320/Captura%20de%20pantalla%202026-11-20%20194915.png" alt="Logo" class="logo" />
+    <!-- Logo local (logo.png en el repositorio); si no existe, usa la URL original -->
+    <img id="logo" class="logo" alt="Logo" src="logo.png"
+         onerror="this.onerror=null;this.src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgeyihxdt5XEfRNES38Xq1CfNOUZ0qj3FZJQmG3qyJI5L2iNFcbzkullm0oDxQg9qDKI538gkzoUn_7rQcq4PC5areR0Ns078E4VQEuGUO2jcj0R7aQS5xbkEHr4bmH3emtp8dGkA9VPgfHYA41P4W5YL2G8YuqQfJokPTdhF-25Gn5lVfdLtStmtoqxjPm/s320/Captura%20de%20pantalla%202026-11-20%20194915.png';" />
 
     <br>
 
     <h1>RECIBO DE PAGO</h1>
     <br>
- 
+
     <div class="section">
-      <span><?= Fecha ?></span>
+      <span id="fecha"></span>
     </div>
 
     <div class="client">
-      <span class="idcont">Cliente: <?= IdContrato ?></span>
-      <div class="cte"><span class="label"></span> <span><?= NombreCliente ?></span></div>
+      <span class="idcont">Cliente: <span id="idcontrato"></span></span>
+      <div class="cte"><span class="label"></span> <span id="nombrecliente"></span></div>
     </div>
 
     <table class="data-table">
       <tr>
         <td>Saldo Anterior</td>
-        <td class="right-align"><?= formatearMoneda(SaldoAnterior) ?></td>
+        <td class="right-align" id="saldoanterior"></td>
       </tr>
       <tr>
         <td>Pago</td>
-        <td class="right-align"><?= formatearMoneda(Importe) ?></td>
+        <td class="right-align" id="importe"></td>
       </tr>
       <tr>
         <td>Saldo Actual</td>
-        <td class="right-align"><?= formatearMoneda(SaldoNuevo) ?></td>
+        <td class="right-align" id="saldonuevo"></td>
       </tr>
       <tr>
         <td>Interés</td>
-        <td class="right-align"><?= formatearMoneda(PagoInteres) ?></td>
+        <td class="right-align" id="pagointeres"></td>
       </tr>
     </table>
 
     <div class="receiver">
-      <span class="label">Ejecutivo: </span> <span><?= Cobrador ?></span>
+      <span class="label">Ejecutivo: </span> <span id="cobrador"></span>
     </div>
 
-    <div class="notes">
-      <span class="label">Notas: </span> <span><?= NotasDelPago ?></span>
+    <div class="notes" id="bloqueNotas">
+      <span class="label">Notas: </span> <span id="notas"></span>
     </div>
 
-    <div class="next-date">Próximo Pago: <?= FechaP ?></div>
-    <div class="Situacion"><span><?= Situacion ?></span></div>
+    <div class="next-date">Próximo Pago: <span id="proximopago"></span></div>
+    <div class="Situacion"><span id="situacion"></span></div>
 
     <div class="footer">
       <strong>I M P O R T A N T E :</strong><br />
@@ -255,10 +249,50 @@
     <div class="thanks">¡Gracias por su pago y preferencia!</div>
   </div>
 
+  <div class="acciones">
+    <button id="btnImprimir">Imprimir recibo</button>
+  </div>
+  <div id="estado"></div>
+
   <script>
-      window.onload = function () {
-      window.print();
-     };
+    // Lee los datos que envía AppSheet por la URL
+    const p = new URLSearchParams(location.search || location.hash.replace(/^#\??/, ""));
+    const val = k => (p.get(k) || "").trim();
+
+    function formatearMoneda(valor) {
+      valor = parseFloat(String(valor || 0).replace(/,/g, "")) || 0;
+      return valor.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+    }
+
+    const set = (id, texto) => { document.getElementById(id).textContent = texto; };
+
+    set("fecha",         val("FechaAplicacion"));
+    set("idcontrato",    val("IdContrato"));
+    set("nombrecliente", val("NombreCliente"));
+    set("saldoanterior", formatearMoneda(val("SaldoAnterior")));
+    set("importe",       formatearMoneda(val("Importe")));
+    set("saldonuevo",    formatearMoneda(val("SaldoNuevo")));
+    set("pagointeres",   formatearMoneda(val("PagoInteres")));
+    set("cobrador",      val("Cobrador"));
+    set("notas",         val("NotasDelPago"));
+    set("proximopago",   val("ProximoPago"));
+    set("situacion",     val("Situacion"));
+
+    // Si no hay notas, no se imprime el bloque (ahorra papel)
+    if (!val("NotasDelPago")) document.getElementById("bloqueNotas").style.display = "none";
+
+    document.getElementById("btnImprimir").onclick = () => window.print();
+
+    // Con &auto=1 en la URL, abre la impresión automáticamente
+    if (p.get("auto") === "1") window.addEventListener("load", () => setTimeout(() => window.print(), 500));
+
+    // Service worker para uso sin conexión
+    const estado = document.getElementById("estado");
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js")
+        .then(() => { estado.textContent = navigator.onLine ? "Listo para usar sin conexión" : "Modo sin conexión"; })
+        .catch(() => { estado.textContent = "No se pudo activar el modo sin conexión"; });
+    }
   </script>
 </body>
 </html>
