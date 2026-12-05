@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recibo de Pago</title>
+  <style>
+    :root{
+      --ticket-width: 58mm;
+      --font-size-root: 19px;   /* 26px * 58/80: misma proporción que en 80 mm */
+      --ink: #000;
+    }
+
+    *{ box-sizing:border-box; }
+    html{ font-size: var(--font-size-root); }
+    body{
+      margin:0; padding:0; color:var(--ink); background:#fff;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .ticket{
+      width: var(--ticket-width);
+      margin: 12px auto;
+      padding: 10px;
+      background: #fff;
+      text-align: center;
+    }
+
+    img.logo{
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto 10px;
+      display: block;
+    }
+
+    h1{
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 1.1rem;
+      margin: 6px 0;
+      font-weight: 900;
+    }
+
+    h2{ font-size: 1rem; margin: 6px 0; font-weight: bolder; }
+
+    .folio{ margin: 4px 0 10px; font-size: 0.9rem; }
+
+    .encab{
+      margin: 8px 0;
+      font-family: Helvetica, sans-serif;
+      font-size: 0.65rem;
+      font-weight: 900;
+      text-align: right;
+    }
+
+    .encablogo{
+      margin: 8px 0;
+      font-family: Helvetica, sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .section{
+      margin: 8px 0;
+      font-size: 0.8rem;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .label{
+      font-weight:bold;
+      display:block;
+      margin-top:6px;
+      font-size:0.85rem;
+    }
+
+    .cont{
+      font-family: Arial, Helvetica, sans-serif;
+      border-top:2px solid #000;
+      font-weight:bold;
+      display:block;
+      margin-top:6px;
+    }
+
+    .client{
+      font-family: "Arial";
+      border-top:1px solid #000;
+      padding:6px 0;
+      margin:8px 0;
+      font-weight:800;
+      font-size:1.1rem;
+      text-transform: uppercase;
+    }
+
+    .idcont{
+      padding:6px 0;
+      margin:8px 0;
+      font-weight:bold;
+      font-size:0.7rem;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    table, th, td {
+      border: 1px solid #333333;
+    }
+
+    th, td {
+      padding: 8px;
+      text-align: left;
+    }
+
+    .data-table{
+      width:100%;
+      text-align:left;
+      margin-top:8px;
+      font-size:0.95rem;
+      font-weight:bold;
+    }
+    .data-table td{
+      padding:3px 0;
+      font-size:0.7rem;
+      text-align:center;
+      font-weight:bold;
+    }
+    .data-table td:last-child{
+      font-family: "Lucida Console", "Courier New", monospace;
+      font-size:0.9rem;
+      text-align:right;
+      font-weight:900;
+    }
+
+    .next-date{ margin:10px 0; font-size:0.75rem; }
+    .next-date span{ font-weight:bold; }
+
+    .receiver{
+      border-bottom:1px solid #000;
+      margin:10px 0;
+      font-size:0.95rem;
+      font-weight:bold;
+    }
+
+    .notes{ margin:10px 0; font-size:0.95rem; text-align:left; }
+
+    .Situacion{
+      margin:10px 0;
+      font-size:1.2rem;
+      font-weight:bold;
+      text-align:center;
+    }
+
+    .thanks{ font-weight:bold; margin:12px 0; font-size:1rem; }
+
+    .footer{
+      border-bottom:1px solid #000;
+      margin-top:8px;
+      font-size:0.6rem;
+      font-weight:bold;
+      border-top:1px solid #000;
+      padding-top:6px;
+      text-align:justify;
+    }
+
+    /* Solo en pantalla: vista previa y botones (no se imprimen) */
+    @media screen{
+      body{ background:#e9e9e9; padding-bottom:24px; }
+      .ticket{ box-shadow:0 1px 8px rgba(0,0,0,.35); }
+    }
+    .acciones{
+      display:flex; flex-direction:column; gap:10px;
+      max-width:320px; margin:0 auto; padding:0 16px;
+      font-size:16px;
+    }
+    .acciones button{
+      font-size:16px; padding:14px; border:0; border-radius:10px;
+      background:#1a73e8; color:#fff;
+    }
+    .acciones button.wa{ background:#25d366; color:#000; }
+    .acciones button.gris{ background:#666; color:#fff; }
+    #estado{ text-align:center; font-size:13px; opacity:.75; margin-top:6px; }
+
+    @media print{
+      body{ background:#fff; }
+      .ticket{ margin:0; box-shadow:none; }
+      .acciones, #estado{ display:none; }
+    }
+    @page{ size: 58mm auto; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="ticket">
+    <!-- Logo local (logo.png en el repositorio); si no existe, usa la URL original -->
+    <img id="logo" class="logo" alt="Logo" src="logo.png"
+         onerror="this.onerror=null;this.src='https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgeyihxdt5XEfRNES38Xq1CfNOUZ0qj3FZJQmG3qyJI5L2iNFcbzkullm0oDxQg9qDKI538gkzoUn_7rQcq4PC5areR0Ns078E4VQEuGUO2jcj0R7aQS5xbkEHr4bmH3emtp8dGkA9VPgfHYA41P4W5YL2G8YuqQfJokPTdhF-25Gn5lVfdLtStmtoqxjPm/s320/Captura%20de%20pantalla%202026-11-20%20194915.png';" />
+
+    <br>
+
+    <h1>RECIBO DE PAGO</h1>
+    <br>
+
+    <div class="section">
+      <span id="fecha"></span>
+    </div>
+
+    <div class="client">
+      <span class="idcont">Cliente: <span id="idcontrato"></span></span>
+      <div class="cte"><span class="label"></span> <span id="nombrecliente"></span></div>
+    </div>
+
+    <table class="data-table">
+      <tr>
+        <td>Saldo Anterior</td>
+        <td class="right-align" id="saldoanterior"></td>
+      </tr>
+      <tr>
+        <td>Pago</td>
+        <td class="right-align" id="importe"></td>
+      </tr>
+      <tr>
+        <td>Saldo Actual</td>
+        <td class="right-align" id="saldonuevo"></td>
+      </tr>
+      <tr>
+        <td>Interés</td>
+        <td class="right-align" id="pagointeres"></td>
+      </tr>
+    </table>
+
+    <div class="receiver">
+      <span class="label">Ejecutivo: </span> <span id="cobrador"></span>
+    </div>
+
+    <div class="notes" id="bloqueNotas">
+      <span class="label">Notas: </span> <span id="notas"></span>
+    </div>
+
+    <div class="next-date">Próximo Pago: <span id="proximopago"></span></div>
+    <div class="Situacion"><span id="situacion"></span></div>
+
+    <div class="footer">
+      <strong>I M P O R T A N T E :</strong><br />
+      * EN CASO DE ATRASO DE PAGO SEMANAL
+      SE COBRARA UN 10% INTERES<br />
+      * NO SE RECONOCERA NINGUN ACUERDO DE
+      CARACTER PERSONAL CON NUESTROS AGENTES<br />
+    </div>
+    <div class="thanks">¡Gracias por su pago y preferencia!</div>
+  </div>
+
+  <div class="acciones">
+    <button id="btnImprimir">Imprimir recibo</button>
+    <button id="btnImagen" class="wa">Compartir imagen por WhatsApp</button>
+    <button id="btnCompartir" class="gris">Compartir enlace (menos privado)</button>
+  </div>
+  <div id="estado"></div>
+
+  <script src="html2canvas.min.js"></script>
+  <script>
+    // Lee los datos que envía AppSheet por la URL
+    const p = new URLSearchParams(location.search || location.hash.replace(/^#\??/, ""));
+    const val = k => (p.get(k) || "").trim();
+
+    function formatearMoneda(valor) {
+      valor = parseFloat(String(valor || 0).replace(/,/g, "")) || 0;
+      return valor.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' });
+    }
+
+    const set = (id, texto) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = texto;
+    };
+
+    set("fecha",         val("FechaAplicacion"));
+    set("idcontrato",    val("IdContrato"));
+    set("nombrecliente", val("NombreCliente"));
+    set("saldoanterior", formatearMoneda(val("SaldoAnterior")));
+    set("importe",       formatearMoneda(val("Importe")));
+    set("saldonuevo",    formatearMoneda(val("SaldoNuevo")));
+    set("pagointeres",   formatearMoneda(val("PagoInteres")));
+    set("cobrador",      val("Cobrador"));
+    set("notas",         val("NotasDelPago"));
+    set("proximopago",   val("ProximoPago"));
+    set("situacion",     val("Situacion"));
+
+    // Si no hay notas, no se imprime el bloque (ahorra papel)
+    if (!val("NotasDelPago")) document.getElementById("bloqueNotas").style.display = "none";
+
+    document.getElementById("btnImprimir").onclick = () => window.print();
+
+    // Enlace para el cliente: misma página, sin botones (modo=cliente) y sin impresión automática
+    function enlaceCliente() {
+      const u = new URL(location.href);
+      u.searchParams.set("modo", "cliente");
+      u.searchParams.delete("auto");
+      return u.toString();
+    }
+
+    document.getElementById("btnCompartir").onclick = async () => {
+      const texto = "Recibo de pago - Contrato " + val("IdContrato") +
+        ". Pago: " + formatearMoneda(val("Importe")) +
+        ". Saldo actual: " + formatearMoneda(val("SaldoNuevo")) + ".";
+      const url = enlaceCliente();
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: "Recibo de pago", text: texto, url: url });
+        } else {
+          window.open("https://wa.me/?text=" + encodeURIComponent(texto + " " + url), "_blank");
+        }
+      } catch (e) {
+        // Si la persona cancela el menú de compartir, no pasa nada
+      }
+    };
+
+
+    // ---- Compartir como imagen ----
+    let imagenPromesa = null;
+
+    function generarImagen() {
+      if (typeof html2canvas === "undefined") {
+        return Promise.reject(new Error("Falta html2canvas.min.js en el repositorio"));
+      }
+      const ticket = document.querySelector(".ticket");
+      return html2canvas(ticket, { scale: 4, backgroundColor: "#ffffff", useCORS: true })
+        .then(canvas => new Promise((ok, fail) =>
+          canvas.toBlob(b => b ? ok(b) : fail(new Error("No se pudo crear la imagen")), "image/png")
+        ));
+    }
+
+    // Se prepara en segundo plano para que el botón responda al instante
+    window.addEventListener("load", () => {
+      setTimeout(() => {
+        imagenPromesa = generarImagen();
+        imagenPromesa.catch(() => { imagenPromesa = null; });
+      }, 800);
+    });
+
+    document.getElementById("btnImagen").onclick = async () => {
+      const aviso = document.getElementById("estado");
+      try {
+        if (!imagenPromesa) imagenPromesa = generarImagen();
+        const blob = await imagenPromesa;
+        const nombre = "recibo-" + (val("IdContrato") || "pago") + ".png";
+        const archivo = new File([blob], nombre, { type: "image/png" });
+
+        if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+          await navigator.share({ files: [archivo], title: "Recibo de pago" });
+        } else {
+          // Si el teléfono no permite compartir archivos, se descarga la imagen
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = nombre;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          aviso.textContent = "Imagen descargada. Compártela desde tu galería.";
+        }
+      } catch (e) {
+        imagenPromesa = null;
+        if (e && e.name !== "AbortError") {
+          aviso.textContent = "No se pudo crear la imagen: " + (e.message || e);
+        }
+      }
+    };
+
+    // Vista para el cliente: oculta los botones
+    if (p.get("modo") === "cliente") {
+      document.querySelector(".acciones").style.display = "none";
+      document.getElementById("estado").style.display = "none";
+    }
+
+    // Con &auto=1 en la URL, abre la impresión automáticamente
+    if (p.get("auto") === "1") window.addEventListener("load", () => setTimeout(() => window.print(), 500));
+
+    // Service worker para uso sin conexión
+    const estado = document.getElementById("estado");
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js")
+        .then(() => { estado.textContent = navigator.onLine ? "Listo para usar sin conexión" : "Modo sin conexión"; })
+        .catch(() => { estado.textContent = "No se pudo activar el modo sin conexión"; });
+    }
+  </script>
+</body>
+</html>
