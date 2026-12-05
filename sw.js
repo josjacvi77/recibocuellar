@@ -1,6 +1,6 @@
 // Cambia el número de versión cuando modifiques recibo.html o logo.png
 const CACHE = "recibo-v3";
-const ARCHIVOS = ["./recibo.html", "./logo.png"];
+const ARCHIVOS = ["./recibo.html", "./reciboW.html", "./logo.png"];
 
 self.addEventListener("install", e => {
   // Cada archivo se guarda por separado: si falta logo.png, no se cancela la instalación
